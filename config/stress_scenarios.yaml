@@ -1,0 +1,20 @@
+# Stress test scenarios. Consumed by python -m trading.jobs stress_test.
+# Each position is repriced under the shocked market; P&L impact is written to
+# the stress_scenarios table.
+scenarios:
+  - name: "Spot -5%"
+    shifts: {spot_pct: -0.05}
+  - name: "Spot -10%"
+    shifts: {spot_pct: -0.10}
+  - name: "IV +5"
+    shifts: {iv_abs: 0.05}
+  - name: "IV +10"
+    shifts: {iv_abs: 0.10}
+  - name: "Spot -5%, IV +5"
+    shifts: {spot_pct: -0.05, iv_abs: 0.05}
+  - name: "Spot -10%, IV +10"
+    shifts: {spot_pct: -0.10, iv_abs: 0.10}
+  - name: "March 2020 replay"
+    shifts: {spot_pct: -0.30, iv_abs: 0.40}
+  - name: "Skew shift puts +3"
+    shifts: {skew_25d_put: 0.03}

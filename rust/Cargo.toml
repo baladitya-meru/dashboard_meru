@@ -1,0 +1,61 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/kite-types",
+    "crates/kite-client",
+    "crates/core",
+    "crates/books-commodity-vol",
+    "crates/books-dispersion",
+    "crates/alerts",
+    "crates/persistence",
+    "crates/api",
+    "crates/engine",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+
+# Shared dependency versions. Crates opt in with `dep.workspace = true`.
+# Heavier deps used only by later milestones (byteorder, sqlx macros, argmin)
+# are intentionally NOT enabled yet — they get added to the relevant crate when
+# that milestone implements it.
+[workspace.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal"] }
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dashmap = "6"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono"] }
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+dotenvy = "0.15"
+sha2 = "0.10"
+hex = "0.4"
+async-trait = "0.1"
+statrs = "0.17"
+axum = { version = "0.7", features = ["ws"] }
+tower-http = { version = "0.6", features = ["cors"] }
+
+# Local crates
+kite-types = { path = "crates/kite-types" }
+kite-client = { path = "crates/kite-client" }
+trading-core = { path = "crates/core" }
+books-commodity-vol = { path = "crates/books-commodity-vol" }
+books-dispersion = { path = "crates/books-dispersion" }
+alerts = { path = "crates/alerts" }
+persistence = { path = "crates/persistence" }
+api = { path = "crates/api" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

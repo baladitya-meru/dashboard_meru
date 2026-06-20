@@ -1,0 +1,9 @@
+[package]
+name = "alerts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Milestone 4 adds: async-trait, sqlx, serde_json, anyhow, tracing.
+[dependencies]

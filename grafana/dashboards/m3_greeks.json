@@ -1,0 +1,77 @@
+{
+  "uid": "m3-greeks",
+  "title": "M3 — Greeks (Tab 3)",
+  "tags": ["milestone-3", "greeks"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-3h", "to": "now" },
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Book Greeks (latest per book)",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (bg.book_id) bg.ts AS \"time\", b.name AS \"book\", c.name AS \"client\", bg.delta, bg.gamma, bg.vega, bg.theta, bg.vanna, bg.volga, bg.mtm, bg.num_positions FROM book_greeks bg JOIN books b ON b.book_id = bg.book_id JOIN clients c ON c.client_id = bg.client_id ORDER BY bg.book_id, bg.ts DESC"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Book Vega & Delta over time",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 8, "showPoints": "never" },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ts AS \"time\", book_id::text AS metric, vega FROM book_greeks WHERE $__timeFilter(ts) ORDER BY ts"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Position Greeks (latest per position)",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 17 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (pg.position_id) pg.ts AS \"time\", pg.position_id AS \"id\", p.underlying, p.strategy, pg.delta, pg.gamma, pg.vega, pg.theta, pg.mtm, pg.spot AS \"forward\" FROM position_greeks pg JOIN positions p ON p.position_id = pg.position_id ORDER BY pg.position_id, pg.ts DESC"
+        }
+      ]
+    }
+  ]
+}

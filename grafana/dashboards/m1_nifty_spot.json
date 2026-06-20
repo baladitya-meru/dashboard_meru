@@ -1,0 +1,158 @@
+{
+  "uid": "m1-nifty-spot",
+  "title": "M1 — Live Spot / LTP",
+  "tags": ["milestone-1", "ticks"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 9,
+  "refresh": "5s",
+  "time": { "from": "now-3h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "instrument",
+        "type": "query",
+        "label": "Instrument",
+        "datasource": { "type": "postgres", "uid": "timescaledb" },
+        "query": "SELECT i.tradingsymbol AS __text, i.instrument_token::text AS __value FROM instruments i LEFT JOIN watchlist w ON w.instrument_token = i.instrument_token WHERE i.instrument_type NOT IN ('CE','PE') OR w.instrument_token IS NOT NULL ORDER BY (w.instrument_token IS NOT NULL) DESC, i.tradingsymbol",
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": false,
+        "multi": false,
+        "current": { "text": "NIFTY 50", "value": "256265" }
+      }
+    ]
+  },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "$instrument — 1-minute close",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" },
+          "unit": "short",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT t.bucket AS \"time\", i.tradingsymbol AS metric, t.close AS value FROM ticks_1m t JOIN instruments i ON i.instrument_token = t.instrument_token WHERE t.instrument_token = $instrument AND $__timeFilter(t.bucket) ORDER BY t.bucket"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "ATM straddle (anchored-min)",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 11 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 12, "showPoints": "never" },
+          "unit": "short",
+          "decimals": 2,
+          "color": { "mode": "fixed", "fixedColor": "#ff8833" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ts AS \"time\", straddle AS \"ATM straddle\" FROM straddle WHERE chart_token = $instrument AND $__timeFilter(ts) ORDER BY ts"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "LTP",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 3, "w": 4, "x": 0, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "#73bf69" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value", "justifyMode": "center" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "postgres", "uid": "timescaledb" }, "format": "time_series", "rawQuery": true, "rawSql": "SELECT ts AS \"time\", ltp FROM ticks WHERE instrument_token = $instrument ORDER BY ts DESC LIMIT 1" }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "High",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 3, "w": 4, "x": 4, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "#a3a8b3" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value", "justifyMode": "center" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "postgres", "uid": "timescaledb" }, "format": "time_series", "rawQuery": true, "rawSql": "SELECT ts AS \"time\", high_price FROM ticks WHERE instrument_token = $instrument ORDER BY ts DESC LIMIT 1" }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Low",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 3, "w": 4, "x": 8, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "#a3a8b3" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value", "justifyMode": "center" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "postgres", "uid": "timescaledb" }, "format": "time_series", "rawQuery": true, "rawSql": "SELECT ts AS \"time\", low_price FROM ticks WHERE instrument_token = $instrument ORDER BY ts DESC LIMIT 1" }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Straddle",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 3, "w": 4, "x": 12, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "#ff8833" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value", "justifyMode": "center" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "postgres", "uid": "timescaledb" }, "format": "time_series", "rawQuery": true, "rawSql": "SELECT ts AS \"time\", straddle FROM straddle WHERE chart_token = $instrument ORDER BY ts DESC LIMIT 1" }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Str High",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 3, "w": 4, "x": 16, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "#a3a8b3" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value", "justifyMode": "center" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "postgres", "uid": "timescaledb" }, "format": "time_series", "rawQuery": true, "rawSql": "SELECT max(ts) AS \"time\", max(straddle) AS straddle FROM straddle WHERE chart_token = $instrument AND ts >= date_trunc('day', now())" }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Str Low",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 3, "w": 4, "x": 20, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "#a3a8b3" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value", "justifyMode": "center" },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "postgres", "uid": "timescaledb" }, "format": "time_series", "rawQuery": true, "rawSql": "SELECT max(ts) AS \"time\", min(straddle) AS straddle FROM straddle WHERE chart_token = $instrument AND ts >= date_trunc('day', now())" }
+      ]
+    }
+  ]
+}

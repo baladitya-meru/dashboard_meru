@@ -1,0 +1,47 @@
+[package]
+name = "engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+autobins = false
+
+[[bin]]
+name = "engine"
+path = "src/main.rs"
+
+[[bin]]
+name = "refresh-token"
+path = "src/bin/refresh_token.rs"
+
+[[bin]]
+name = "enter-position"
+path = "src/bin/enter_position.rs"
+
+[[bin]]
+name = "kill-switch"
+path = "src/bin/kill_switch.rs"
+
+[[bin]]
+name = "replay"
+path = "src/bin/replay.rs"
+
+[[bin]]
+name = "watch"
+path = "src/bin/watch.rs"
+
+[dependencies]
+kite-types = { workspace = true }
+kite-client = { workspace = true }
+trading-core = { workspace = true }
+persistence = { workspace = true }
+api = { workspace = true }
+tokio = { workspace = true }
+sqlx = { workspace = true }
+anyhow = { workspace = true }
+clap = { workspace = true }
+dotenvy = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }

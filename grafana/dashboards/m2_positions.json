@@ -1,0 +1,76 @@
+{
+  "uid": "m2-positions",
+  "title": "M2 — Positions (Tab 2)",
+  "tags": ["milestone-2", "positions"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-7d", "to": "now" },
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Open positions",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 12, "w": 18, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT p.position_id AS \"id\", c.name AS \"client\", b.name AS \"book\", p.strategy, p.underlying, p.expiry, (p.expiry - CURRENT_DATE) AS \"dte\", COALESCE(sum(CASE WHEN pl.side = 'long' THEN pl.lots ELSE -pl.lots END), 0) AS \"net_lots\", count(pl.leg_id) AS \"legs\", p.entry_spot, p.entry_at, p.status FROM positions p JOIN books b ON b.book_id = p.book_id JOIN clients c ON c.client_id = b.client_id LEFT JOIN position_legs pl ON pl.position_id = p.position_id AND pl.is_closed = FALSE WHERE p.status = 'open' GROUP BY p.position_id, c.name, b.name ORDER BY p.entry_at DESC"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Open positions",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "color": { "mode": "thresholds" } },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS \"open positions\" FROM positions WHERE status = 'open'"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Recent actions (audit log)",
+      "datasource": { "type": "postgres", "uid": "timescaledb" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 12 },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT occurred_at AS \"time\", actor, action, entity_type, entity_id, reason FROM audit_log ORDER BY occurred_at DESC LIMIT 50"
+        }
+      ]
+    }
+  ]
+}

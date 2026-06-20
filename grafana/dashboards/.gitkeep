@@ -1,0 +1,3 @@
+# Dashboard JSON files land here. Built per-milestone:
+#   client/01_live.json … 08_operations.json, firm_aggregate.json, cross_client.json,
+#   and the deferred option-chain view (§14a).

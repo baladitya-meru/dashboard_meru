@@ -1,0 +1,18 @@
+# Per-client risk limits. Copy to client_limits.yaml.
+# These can also be edited directly in the client_limits table; this file is the
+# source-of-truth template for provisioning a new client.
+
+clients:
+  - name: demo
+    capital_allocated: 10000000.00     # INR
+    risk_profile: moderate
+    limits:
+      max_gross_vega: 500000.00        # INR per vol point
+      max_gross_gamma: 200000.00       # INR per 1% move
+      max_net_delta_pct: 0.01          # 1% of capital
+      max_daily_var_95: 300000.00      # INR
+      max_daily_loss_pct: 0.02
+      max_drawdown_pct: 0.10
+      max_margin_util_pct: 0.75
+      max_positions: 10
+      max_single_underlying_vega_pct: 0.50

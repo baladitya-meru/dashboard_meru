@@ -1,0 +1,46 @@
+# --- Secrets & local env ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# local access-token cache written by the refresh-token CLI
+.kite_token.json
+**/.kite_token.json
+
+# --- Rust ---
+/rust/target/
+**/target/
+*.rs.bk
+# Cargo.lock is committed for the engine binary (negated below); ignore stray ones
+Cargo.lock
+!/rust/Cargo.lock
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# --- Data / runtime ---
+*.parquet
+*.log
+/data/
+/tmp/
+replay/*.bin
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# DB dumps (large binaries, machine-local)
+backups/

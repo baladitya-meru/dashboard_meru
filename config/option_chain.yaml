@@ -1,0 +1,69 @@
+# =============================================================
+# Option chain configuration
+#
+# Drives ChainRegistry: which underlyings to build a live chain for,
+# how many strikes / expiries, and the snapshot cadence. Full-chain
+# subscriptions are Full mode (bid/offer need depth) and MUST be
+# sharded across WS connections (§7.4).
+# =============================================================
+
+# How often the chain snapshot task computes IV/Greeks for all strikes
+# and writes option_chain_snapshot + chain_header_snapshot.
+snapshot_interval_secs: 5
+
+# Number of expiries to include per underlying (current + next = 2).
+default_expiries: 2
+
+# strike_span:
+#   null  -> full chain (all listed strikes for the included expiries)
+#   N     -> ATM ± N strikes only (lighter footprint)
+defaults:
+  strike_span: null        # full chain by default
+  expiries: 2
+
+underlyings:
+  - symbol: CRUDEOIL
+    segment: MCX-OPT
+    fut_segment: MCX-FUT
+    strike_span: null      # commodities: full chain
+    expiries: 2
+
+  - symbol: NATURALGAS
+    segment: MCX-OPT
+    fut_segment: MCX-FUT
+    strike_span: null
+    expiries: 2
+
+  - symbol: GOLD
+    segment: MCX-OPT
+    fut_segment: MCX-FUT
+    strike_span: null
+    expiries: 2
+
+  - symbol: NIFTY
+    segment: NFO-OPT
+    fut_segment: NFO-FUT
+    strike_span: 40        # large chain — cap span to protect the WS budget
+    expiries: 2
+
+  - symbol: BANKNIFTY
+    segment: NFO-OPT
+    fut_segment: NFO-FUT
+    strike_span: 40
+    expiries: 2
+
+  - symbol: FINNIFTY
+    segment: NFO-OPT
+    fut_segment: NFO-FUT
+    strike_span: 30
+    expiries: 2
+
+# India VIX index (header metric). instrument_token resolved from the
+# instruments table at startup by tradingsymbol.
+india_vix_symbol: "INDIA VIX"
+
+# WS connection sharding (§7.4). Keep each connection under ~2,700 tokens.
+sharding:
+  connection_1: [CRUDEOIL, NATURALGAS, GOLD]   # commodity chains + commodity-vol positions
+  connection_2: [NIFTY, BANKNIFTY, FINNIFTY]   # index chains
+  # connection_3: dispersion constituents + overflow (managed by the dispersion layer)

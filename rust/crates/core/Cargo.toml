@@ -1,0 +1,18 @@
+[package]
+name = "trading-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "trading_core"
+path = "src/lib.rs"
+
+[dependencies]
+kite-types = { workspace = true }
+dashmap = { workspace = true }
+chrono = { workspace = true }
+sqlx = { workspace = true }
+anyhow = { workspace = true }
+statrs = { workspace = true }

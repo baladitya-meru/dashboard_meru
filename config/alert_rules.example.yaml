@@ -1,0 +1,45 @@
+# Alert rule thresholds. Copy to alert_rules.yaml and tune.
+# Severities: yellow | orange | red | black.
+# Rules are implemented as structs in the `alerts` crate; this file supplies
+# their thresholds so they can be tuned without recompiling.
+
+dedup_window_secs: 300      # suppress duplicate (rule, target) within this window
+auto_resolve_secs: 60       # auto-resolve when condition clears for this long
+
+greeks:
+  vega_util_70:  {severity: yellow, threshold: 0.70}
+  vega_util_85:  {severity: orange, threshold: 0.85}
+  vega_util_95:  {severity: red,    threshold: 0.95}
+  gamma_util_95: {severity: red,    threshold: 0.95}
+  delta_breach:  {severity: orange, net_delta_pct_of_capital: 0.01}
+  single_underlying_vega_50pct: {severity: orange, threshold: 0.50}
+  single_expiry_vega_50pct:     {severity: orange, threshold: 0.50}
+
+pnl:
+  daily_loss_1pct:          {severity: orange, threshold: -0.01}
+  daily_loss_2pct:          {severity: red,    threshold: -0.02}
+  position_loss_1x_budget:  {severity: orange, multiple: 1.0}
+  position_loss_2x_budget:  {severity: red,    multiple: 2.0}
+  drawdown_5pct:            {severity: orange, threshold: -0.05}
+  drawdown_10pct:           {severity: red,    threshold: -0.10}
+
+position:
+  spot_within_1_sigma:    {severity: orange, sigma: 1.0}
+  spot_within_0_5_sigma:  {severity: red,    sigma: 0.5}
+  short_delta_above_40:   {severity: orange, delta: 0.40}
+  iv_up_5pts_since_entry: {severity: orange, points: 5.0}
+  position_dte_7:         {severity: yellow, dte: 7}
+
+market:
+  spot_move_2_sigma:      {severity: orange, sigma: 2.0}
+  spot_move_3_sigma:      {severity: red,    sigma: 3.0}
+  iv_move_3pts_intraday:  {severity: orange, points: 3.0}
+  iv_move_5pts_intraday:  {severity: red,    points: 5.0}
+  skew_2_sigma:           {severity: yellow, sigma: 2.0}
+
+operational:
+  margin_util_75:   {severity: orange, threshold: 0.75}
+  margin_util_90:   {severity: red,    threshold: 0.90}
+  data_feed_lag_30s: {severity: red,   lag_secs: 30}
+  tick_timestamp_lag: {severity: red,  lag_secs: 30}
+  model_price_diverges_5pct: {severity: orange, threshold: 0.05}
